@@ -273,7 +273,7 @@ onUnmounted(() => {
 }
 
 .preview-annotations-toggle {
-  font-family: 'ShlomosemiStam', serif;
+  font-family: 'Torah Roll Shlomo SemiStam', serif;
   display: inline-flex;
   align-items: center;
   justify-content: center;

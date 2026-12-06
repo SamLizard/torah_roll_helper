@@ -2,7 +2,9 @@
  * Torah layout data registry.
  *
  * To add a new layout:
- * 1. Create a folder `src/data/<pageCount>/` with `real_db.json`, `page_first_lines.json`, `page_titles_keys.json`
+ * 1. Create a folder `src/data/<pageCount>/` with `real_db.json`,
+ *    `page_first_lines.json` (the canonical annotated first-line data) and
+ *    `page_titles_keys.json`
  * 2. Import the three files below and add an entry to `LAYOUT_DATA`
  * 3. Add `{ id: 'klaf_<pageCount>', pageCount: <pageCount> }` to `TORAH_TYPE_OPTIONS` in `src/stores/options.ts`
  * 4. Add a translation key `settings.torahTypeOptions.klaf_<pageCount>` in each locale file

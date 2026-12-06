@@ -7,6 +7,12 @@ const readingTargetsByKey = new Map<string, ReadingTarget>(
 );
 const pageStartRefsByPage = new WeakMap<RealDb, Verse[]>();
 
+const SHEVA = '\u05B0';
+const SHVA_NA = '\u05C8';
+
+// Clipboard-only compatibility: some fonts/platforms do not render U+05C8 yet.
+const stripShvaNa = (text: string): string => text.replace(/\u05C8/gu, SHEVA);
+
 const isVisiblePageTitleKey = (key: string, isInGola: boolean): boolean => {
   const target = readingTargetsByKey.get(key);
   if (!target) return true;
@@ -144,7 +150,10 @@ const getPageTitleKeys = (pageNumber: number, ref: ManualData | null, isInGola: 
 };
 
 export {
+  SHEVA,
+  SHVA_NA,
   computeRoll,
+  stripShvaNa,
   getApproximatePages,
   getPageNumber,
   getPageStartRef,

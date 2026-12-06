@@ -69,7 +69,7 @@ src/
   composables/          # business logic (page resolution, roll math, Dicta, OCR, calendar)
   composables/calendar/ # monthly reading generation + paired-parasha handling
   data/                 # local JSON datasets
-    <pageCount>/        # one folder per layout: real_db, page_first_lines, page_titles_keys
+    <pageCount>/        # one folder per layout: real_db, page_first_lines (annotated), page_titles_keys
     target_pages.json   # all reading targets (parashot + holidays), per-layout page maps
   locales/              # i18n messages (en / he / fr)
   plugins/              # vuetify + i18n setup

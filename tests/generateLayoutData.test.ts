@@ -242,7 +242,11 @@ describe('generateLayoutData first-line text integrity (layout 248)', () => {
     });
 
     expect(result.changedFirstLinePages).toContain(4);
-    expect(result.fixedFirstLines?.[3]).toEqual([[first, second]]);
+    // The canonical file is annotated; --fix-first-lines rebuilds from the
+    // unannotated source, so the repaired text uses regular shewa again.
+    const sourceFirst = first.replace(/\u05C8/g, '\u05B0');
+    const sourceSecond = second.replace(/\u05C8/g, '\u05B0');
+    expect(result.fixedFirstLines?.[3]).toEqual([[sourceFirst, sourceSecond]]);
   }, 30000);
 
   it('--fix-first-lines leaves already-valid pages untouched', () => {

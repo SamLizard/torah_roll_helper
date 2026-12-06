@@ -18,6 +18,11 @@
  *      starts; end refs use the page where the verse ends).
  *   5. Generates src/data/<L>/page_titles_keys.json.
  *
+ * Run this verifier BEFORE annotating page_first_lines.json with U+05C8. The
+ * Shva Na annotator (src/scripts/shva-na/annotate-first-lines.mjs) then updates
+ * the canonical first-line file in place; this verifier also accepts that
+ * annotated form by folding U+05C8/U+05C9 for comparison.
+ *
  * Usage (run from the repo root):
  *   node --experimental-strip-types src/scripts/generate-layout-data.ts --layout 226
  *   node --experimental-strip-types src/scripts/generate-layout-data.ts --layout 248
@@ -150,7 +155,7 @@ const TARGET_REF_FIELDS: TargetRefField[] = ['ref', 'refEndPartial', 'refEnd'];
 const VERSE_START_WORD_COUNT = 3;
 const BASE_LAYOUT_KEY = '245';
 
-const HEBREW_MARKS_PATTERN = /[\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7]/gu;
+const HEBREW_MARKS_PATTERN = /[\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7-\u05C9]/gu;
 const NON_HEBREW_PATTERN = /[^\u05D0-\u05EA]/gu;
 const SOURCE_MARKER_PATTERN = /#\([^)]*\)/gu;
 const MAKAF = '־';
@@ -870,6 +875,10 @@ const analyzeFirstLinePage = ({
 // differences (letters, vowels, nesting) should be flagged.
 const canonicalizeSeparators = (text: string): string => {
   return text
+    // The canonical first-line data may contain U+05C8/U+05C9; compare it with
+    // the source using the generic shewa/dagesh code points.
+    .replace(/\u05c8/gu, '\u05b0')
+    .replace(/\u05c9/gu, '\u05bc')
     .replace(/[\u05be\u05c0]/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
