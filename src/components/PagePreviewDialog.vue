@@ -24,6 +24,17 @@
             {{ $t('preview.firstLine') }}
           </div>
 
+          <v-btn
+            v-if="isDev"
+            size="small"
+            variant="tonal"
+            :color="showShvaNa ? 'primary' : undefined"
+            class="me-2"
+            @click="showShvaNa = !showShvaNa"
+          >
+            {{ showShvaNa ? 'Shva Na: on' : 'Shva Na: off' }}
+          </v-btn>
+
           <v-tooltip v-if="!smAndDown" :text="$t('preview.shiftTip')">
             <template #activator="{ props: tooltipProps }">
               <button
@@ -102,6 +113,7 @@ import { useDisplay } from 'vuetify';
 import TikkunPreviewLine from './TikkunPreviewLine.vue';
 import TikkunProviderButton from './TikkunProviderButton.vue';
 import type { TikkunResolvedLink } from '@/composables/tikkunProviders';
+import { useTorahData } from '@/composables/torahData';
 
 const NUN_HAFUCHA = '׆';
 
@@ -118,9 +130,36 @@ const emit = defineEmits<{
 }>();
 
 const { smAndDown } = useDisplay();
+const { layoutKey } = useTorahData();
 
 const previewWithNikud = ref(true);
 const isShiftPressed = ref(false);
+const isDev = import.meta.env.DEV;
+const showShvaNa = ref(false);
+const generatedShvaNaData = ref<Record<string, string[][][]> | null>(null);
+
+// Experimental data is loaded lazily and only in development. Normal
+// production preview behavior is unchanged.
+if (isDev) {
+  void Promise.all([
+    import('@/data/experimental/shva-na/226.json'),
+    import('@/data/experimental/shva-na/245.json'),
+    import('@/data/experimental/shva-na/248.json'),
+  ]).then(([data226, data245, data248]) => {
+    generatedShvaNaData.value = {
+      '226': data226.default as string[][][],
+      '245': data245.default as string[][][],
+      '248': data248.default as string[][][],
+    };
+  });
+}
+
+const activeRawColumns = computed(() => {
+  if (!showShvaNa.value || !generatedShvaNaData.value || props.page == null) {
+    return props.previewColumns;
+  }
+  return generatedShvaNaData.value[layoutKey.value]?.[props.page - 1] ?? props.previewColumns;
+});
 
 const ketiv = (text: string) =>
   text
@@ -178,7 +217,7 @@ const effectivePreviewWithNikud = computed(() =>
 );
 
 const pagePreviewColumns = computed(() =>
-  props.previewColumns.map((column) =>
+  activeRawColumns.value.map((column) =>
     column.map((fragment) =>
       ktivKriAnnotation(
         textFilter({ text: fragment, annotated: effectivePreviewWithNikud.value })
@@ -189,12 +228,12 @@ const pagePreviewColumns = computed(() =>
 
 const hasPagePreview = computed(() => pagePreviewColumns.value.length > 0);
 const isPetucha = computed(() =>
-  props.previewColumns.some((column) =>
+  activeRawColumns.value.some((column) =>
     column.some((fragment) => fragment.includes('#(פ)'))
   )
 );
 const usesRegularBoxWidth = computed(() =>
-  props.previewColumns.some((column) => column.length > 1)
+  activeRawColumns.value.some((column) => column.length > 1)
 );
 const closeDialog = () => {
   emit('update:modelValue', false);

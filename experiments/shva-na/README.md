@@ -116,6 +116,10 @@ pages, toggle the annotations, and switch between Taamey D and the app's regular
 font, ShlomosemiStam. Both panels use the app's real `TikkunPreviewLine` layout
 component. With the switch off, both panels show the original JSON.
 
+The existing page-preview dialog also has a development-only "Shva Na: on/off"
+button, so the annotations can be checked in the normal app flow. It is hidden
+in production builds.
+
 ## Licensing and provenance
 
 See `PROVENANCE.md` and the files under `vendor/`.
