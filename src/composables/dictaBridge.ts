@@ -50,7 +50,7 @@ const toStrictPositiveInt = (value: unknown): number | null => {
 const normalizeText = (value: string): string =>
   value
     .normalize('NFKD')
-    .replace(/[\u0591-\u05C7]/g, '')
+    .replace(/[\u0591-\u05C9]/g, '')
     .toLowerCase();
 
 const decodeText = (value: string): string => {

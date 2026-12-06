@@ -40,7 +40,7 @@ const AUXILIARY_FILES = [
     reason: 'Auxiliary reference copy used to correct the 248 layout; it is not loaded by the app and has no independent per-page verse metadata. Skipped to avoid guessing.',
   },
 ];
-const DEFAULT_OUT_DIR = join(REPO_ROOT, 'src', 'data', 'experimental', 'shva-na');
+const DEFAULT_OUT_DIR = join(SCRIPT_DIR, 'out', 'data');
 const DEFAULT_REPORT_DIR = join(SCRIPT_DIR, 'out');
 
 const parseArgs = (argv) => {
@@ -72,6 +72,11 @@ const parseArgs = (argv) => {
 };
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+// The canonical first-line files now already contain U+05C8. Strip it to
+// reconstruct the unannotated baseline for the reproducible experiment report.
+const stripShvaNa = (text) => text.replace(/\u05C8/gu, '\u05B0');
+const stripRecord = (record) => record.map((column) => column.map(stripShvaNa));
+
 const writeJson = (path, value) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
@@ -151,7 +156,7 @@ const main = () => {
   const original = {};
   const pageRefs = {};
   options.layouts.forEach((layout) => {
-    original[layout] = readJson(getLayoutPath(layout));
+    original[layout] = readJson(getLayoutPath(layout)).map(stripRecord);
     pageRefs[layout] = buildPageRefs(readJson(getRealDbPath(layout)));
   });
 

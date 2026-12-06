@@ -96,8 +96,11 @@ const processRecord = ({ record, ref, matcher }) => {
     });
 
     const annotatedCombined = applyReplacements(combinedRaw, replacements);
+    // The canonical input may already contain U+05C8 (the annotator is
+    // idempotent). Compare both sides with the mark folded back to U+05B0.
+    const baseline = combinedRaw.replaceAll(VOCAL_SHEWA, SHEWA);
     const restored = annotatedCombined.replaceAll(VOCAL_SHEWA, SHEWA);
-    if (restored !== combinedRaw) {
+    if (restored !== baseline) {
       throw new Error(`Invariant failed at ${refKey(ref)}: annotation changed more than U+05B0 -> U+05C8`);
     }
     if (annotatedCombined.includes(STRONG_DOT)) {

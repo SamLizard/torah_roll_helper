@@ -21,6 +21,7 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useDisplay, useRtl } from 'vuetify';
+import { SHVA_NA, stripShvaNa } from '@/composables/utils';
 import {
   bootstrapAnalytics,
   trackTutorialPromptEvent,
@@ -141,7 +142,19 @@ const showTutorialPrompt = async () => {
   }
 };
 
+// TODO: U+05C8 is not yet rendered correctly by all fonts, browsers and Apple
+// platforms. For now, copy shva na as a regular shewa (U+05B0). Invert this
+// once Unicode 18 shva na is widely supported.
+const onCopyWithRegularShva = (event: ClipboardEvent): void => {
+  const selection = window.getSelection()?.toString() ?? '';
+  if (!selection.includes(SHVA_NA)) return;
+
+  event.preventDefault();
+  event.clipboardData?.setData('text/plain', stripShvaNa(selection));
+};
+
 onMounted(() => {
+  document.addEventListener('copy', onCopyWithRegularShva);
   bootstrapAnalytics();
 
   const tutorialInitialization = initializeTutorialState();
@@ -165,6 +178,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  document.removeEventListener('copy', onCopyWithRegularShva);
   if (tutorialPromptTimeoutId != null) {
     window.clearTimeout(tutorialPromptTimeoutId);
   }

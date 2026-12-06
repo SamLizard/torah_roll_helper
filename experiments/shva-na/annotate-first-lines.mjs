@@ -4,12 +4,13 @@
 //   node experiments/shva-na/annotate-first-lines.mjs \
 //     --first-lines src/data/250/page_first_lines.json \
 //     --real-db src/data/250/real_db.json \
-//     --out src/data/250/page_first_lines_shva_na.json
+//     --out src/data/250/page_first_lines.json
 //
-// The output is a separate file unless you explicitly point --out at the input.
-// Warnings (spelling/ketiv-qere differences, ambiguous or unmatched records,
-// versification offsets, mark-level issues) are printed and written to a JSON
-// report next to the output.
+// The canonical first-line JSON is now the single source of truth: --out may be
+// the same path as --first-lines (the input is fully read before writing), or a
+// separate file for review. Warnings (spelling/ketiv-qere differences, ambiguous
+// or unmatched records, versification offsets, mark-level issues) are printed
+// and written to a JSON report next to the output.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -31,7 +32,7 @@ const usage = `Usage:
     [--allow-revision-mismatch]
 
 Defaults:
-  --out     <first-lines basename>.shva-na.json next to the input
+  --out     the --first-lines path itself (canonical in-place update)
   --report  <out>.report.json
   --mam-dir $MAM_BASICS_DIR or /tmp/mam-basics`;
 
@@ -62,7 +63,7 @@ const parseArgs = (argv) => {
     throw new Error(`--first-lines and --real-db are required.\n\n${usage}`);
   }
   if (!options.out) {
-    options.out = options.firstLines.replace(/\.json$/iu, '') + '.shva-na.json';
+    options.out = options.firstLines;
   }
   if (!options.report) options.report = `${options.out}.report.json`;
   return options;

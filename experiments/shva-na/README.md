@@ -29,10 +29,10 @@ node experiments/shva-na/generate.mjs --mam-dir /tmp/mam-basics
 The script refuses to run on a different revision unless
 `--allow-revision-mismatch` is passed. It writes:
 
-- `src/data/experimental/shva-na/226.json`
-- `src/data/experimental/shva-na/245.json`
-- `src/data/experimental/shva-na/248.json`
-- `src/data/experimental/shva-na/meta.json`
+- `experiments/shva-na/out/data/226.json`
+- `experiments/shva-na/out/data/245.json`
+- `experiments/shva-na/out/data/248.json`
+- `experiments/shva-na/out/data/meta.json`
 - `experiments/shva-na/out/report.md`, `report.json`, `unresolved.json`,
   `examples.json`
 
@@ -78,11 +78,15 @@ The reusable CLI accepts any first-line JSON and its matching `real_db.json`:
 node experiments/shva-na/annotate-first-lines.mjs \
   --first-lines src/data/250/page_first_lines.json \
   --real-db src/data/250/real_db.json \
-  --out src/data/250/page_first_lines_shva_na.json
+  --out src/data/250/page_first_lines.json
 ```
 
-It writes a separate annotated file (default: `<input>.shva-na.json`), prints
-warnings, and writes a JSON report next to the output. Warnings cover spelling
+The canonical `page_first_lines.json` is the single first-line file used by the
+app. It contains the U+05C8 annotations and is always displayed with the Torah
+Roll Shlomo SemiStam font; there is no side file or setting. For clipboard
+compatibility, the app copies U+05C8 as U+05B0. The script reads the input
+before writing, so `--out` may be the same path. It prints warnings and writes
+a JSON report next to the output. Warnings cover spelling
 or ketiv/qere differences, ambiguous records, unmatched records, MAM
 versification offsets and mark-level issues. Use `--mam-dir` if the pinned
 MAM-basics checkout is not at `/tmp/mam-basics`.
