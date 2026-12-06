@@ -1,0 +1,154 @@
+{
+  "revision": "053cd9b6f5e83e39902bfe280f0887d824499680",
+  "pinned": "053cd9b6f5e83e39902bfe280f0887d824499680",
+  "stats": {
+    "totalRecords": 719,
+    "uniqueRecords": 580,
+    "duplicateRecords": 139,
+    "matchedRecords": 718,
+    "spellingDiffRecords": 1,
+    "ambiguousRecords": 1,
+    "unmatchedRecords": 0,
+    "wordsTotal": 4421,
+    "wordsMatched": 4420,
+    "spellingDiffWords": 1,
+    "marksInsertedUnique": 1128,
+    "markIssues": 0
+  },
+  "perLayout": {
+    "226": {
+      "records": 226,
+      "matched": 226,
+      "ambiguous": 0,
+      "unmatched": 0,
+      "marksInOutput": 399
+    },
+    "245": {
+      "records": 245,
+      "matched": 245,
+      "ambiguous": 0,
+      "unmatched": 0,
+      "marksInOutput": 522
+    },
+    "248": {
+      "records": 248,
+      "matched": 247,
+      "ambiguous": 1,
+      "unmatched": 0,
+      "marksInOutput": 511
+    }
+  },
+  "unresolved": [
+    {
+      "layout": "248",
+      "page": 93,
+      "ref": {
+        "book": 2,
+        "chapter": 25,
+        "verse": 36
+      },
+      "status": "ambiguous",
+      "text": [
+        [
+          "וְכַפְתֹּר֙ תַּ֣חַת שְׁנֵ֤י הַקָּנִים֙ מִמֶּ֔נָּה וְכַפְתֹּ֕ר תַּחַת־"
+        ]
+      ],
+      "candidates": [
+        {
+          "mismatches": 0,
+          "verse": {
+            "book": 2,
+            "chapter": 25,
+            "verse": 35
+          },
+          "wordOffset": 0,
+          "words": [
+            "ו׈כַפְתֹּ֡ר",
+            "תַּ֩חַת֩",
+            "שׁ׈נֵ֨י",
+            "הַק׉ָנִ֜ים",
+            "מִמ׉ֶ֗נ׉ָה",
+            "ו׈כַפְתֹּר֙",
+            "תַּ֣חַת"
+          ]
+        },
+        {
+          "mismatches": 0,
+          "verse": {
+            "book": 2,
+            "chapter": 25,
+            "verse": 35
+          },
+          "wordOffset": 5,
+          "words": [
+            "ו׈כַפְתֹּר֙",
+            "תַּ֣חַת",
+            "שׁ׈נֵ֤י",
+            "הַק׉ָנִים֙",
+            "מִמ׉ֶ֔נ׉ָה",
+            "ו׈כַפְתֹּ֕ר",
+            "תַּחַת"
+          ]
+        }
+      ]
+    }
+  ],
+  "spellingIssues": [
+    {
+      "layout": "226",
+      "page": 213,
+      "ref": "5:22:27",
+      "wordIndex": 4,
+      "appWord": "הַֽנַּעֲרָ֙",
+      "mamWord": "הַֽנ׉ַעֲרָה֙"
+    }
+  ],
+  "markIssues": [],
+  "widenedMatches": [
+    {
+      "layout": "245",
+      "page": 84,
+      "ref": "2:20:7",
+      "matchedVerse": "2:20:5",
+      "wordOffset": 4,
+      "mode": "exact"
+    },
+    {
+      "layout": "245",
+      "page": 209,
+      "ref": "5:5:15",
+      "matchedVerse": "5:5:13",
+      "wordOffset": 16,
+      "mode": "exact"
+    },
+    {
+      "layout": "248",
+      "page": 87,
+      "ref": "2:20:22",
+      "matchedVerse": "2:20:20",
+      "wordOffset": 12,
+      "mode": "exact"
+    },
+    {
+      "layout": "248",
+      "page": 212,
+      "ref": "5:5:15",
+      "matchedVerse": "5:5:13",
+      "wordOffset": 16,
+      "mode": "exact"
+    }
+  ],
+  "matchLocations": {
+    "atRefStart": 392,
+    "previousVerse": 326,
+    "insideReferencedVerse": 0,
+    "otherVerse": 4
+  },
+  "auxiliaryFilesNotProcessed": [
+    {
+      "id": "248_rabbi",
+      "file": "src/data/248/page_first_lines_rabbi.json",
+      "reason": "Auxiliary reference copy used to correct the 248 layout; it is not loaded by the app and has no independent per-page verse metadata. Skipped to avoid guessing."
+    }
+  ]
+}
