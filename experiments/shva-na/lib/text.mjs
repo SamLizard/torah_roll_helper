@@ -11,6 +11,21 @@ const STRONG_DOT = '\u05C9';
 
 const lettersOf = (text) => Array.from(text).filter((char) => HEBREW_LETTER.test(char)).join('');
 
+// Pointed signature used only to break ties between otherwise identical
+// letter-skeleton matches. U+05C8/U+05C9 are folded back to their generic
+// equivalents, and meteg is ignored because it is not part of the distinction.
+const POINTED_MARK = /[\u0591-\u05BC\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u034F]/u;
+const pointedSignature = (text) =>
+  Array.from(text)
+    .map((char) => {
+      if (char === VOCAL_SHEWA) return SHEWA;
+      if (char === STRONG_DOT) return DAGESH;
+      return char;
+    })
+    .filter((char) => HEBREW_LETTER.test(char) || POINTED_MARK.test(char))
+    .join('');
+
+
 // Convert the app's raw first-line fragment into the text that is actually
 // displayed with niqqud (qere for qere/ketiv, parasha markers hidden), while
 // keeping a map from each displayed code-unit index back to its raw index.
@@ -235,6 +250,7 @@ export {
   DAGESH,
   STRONG_DOT,
   lettersOf,
+  pointedSignature,
   toDisplay,
   tokenizeDisplay,
   clustersOf,

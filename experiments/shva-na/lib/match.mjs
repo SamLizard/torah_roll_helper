@@ -2,7 +2,7 @@
 // The layout's real_db reference is always the primary lookup key. The search
 // window is a few adjacent verses only; the whole Tanakh is never scanned.
 
-import { lettersOf } from './text.mjs';
+import { lettersOf, pointedSignature } from './text.mjs';
 
 const refKey = ({ book, chapter, verse }) => `${book}:${chapter}:${verse}`;
 
@@ -48,10 +48,11 @@ const createMatcher = (mamStore) => {
     return { window, candidates };
   };
 
-  const selectBest = (window, candidates, targetLength) => {
+  const selectBest = (window, candidates, targetWords) => {
     if (candidates.length === 0) return { status: 'none', matches: [] };
+    const targetLength = targetWords.length;
     const best = Math.min(...candidates.map(({ mismatches }) => mismatches));
-    const matches = candidates
+    const scored = candidates
       .filter(({ mismatches }) => mismatches === best)
       .map(({ start, mismatches }) => {
         let verseStart = window.verseStarts[0];
@@ -59,25 +60,38 @@ const createMatcher = (mamStore) => {
           if (candidate.index <= start) verseStart = candidate;
           else break;
         }
+        const words = window.words.slice(start, start + targetLength).map(({ word }) => word);
+        const pointedScore = words.reduce(
+          (score, word, index) =>
+            score + (pointedSignature(word) === pointedSignature(targetWords[index]) ? 1 : 0),
+          0,
+        );
         return {
           mismatches,
+          pointedScore,
           verse: { book: verseStart.book, chapter: verseStart.chapter, verse: verseStart.verse },
           wordOffset: start - verseStart.index,
-          words: window.words.slice(start, start + targetLength).map(({ word }) => word),
+          words,
         };
       });
+
+    // Nikkud and taamim are a tie-breaker only: the letter skeleton and the
+    // metadata anchor remain the primary match criteria.
+    const bestPointed = Math.max(...scored.map(({ pointedScore }) => pointedScore));
+    const matches = scored.filter(({ pointedScore }) => pointedScore === bestPointed);
     return { status: matches.length === 1 ? 'unique' : 'ambiguous', matches };
   };
 
-  const runPass = (ref, targetLetters, options) => {
+  const runPass = (ref, targetWords, options) => {
+    const targetLetters = targetWords.map(lettersOf);
     const { window, candidates } = findCandidates(ref, targetLetters, options);
     const exact = candidates.filter(({ mismatches }) => mismatches === 0);
-    if (exact.length > 0) return { ...selectBest(window, exact, targetLetters.length), window, mode: 'exact' };
+    if (exact.length > 0) return { ...selectBest(window, exact, targetWords), window, mode: 'exact' };
 
     const threshold = Math.max(1, Math.floor(targetLetters.length / 4));
     const relaxed = candidates.filter(({ mismatches }) => mismatches <= threshold);
     if (relaxed.length === 0) return { status: 'none', matches: [], window, mode: 'relaxed' };
-    return { ...selectBest(window, relaxed, targetLetters.length), window, mode: 'relaxed' };
+    return { ...selectBest(window, relaxed, targetWords), window, mode: 'relaxed' };
   };
 
   const matchRecord = (ref, targetWords) => {
@@ -86,7 +100,7 @@ const createMatcher = (mamStore) => {
       return { status: 'empty', matches: [], mode: 'exact', widened: false, targetWords };
     }
 
-    const tight = runPass(ref, targetLetters, { back: 1, forward: 2, anywhere: false });
+    const tight = runPass(ref, targetWords, { back: 1, forward: 2, anywhere: false });
     if (tight.status === 'unique') {
       const match = tight.matches[0];
       return {
@@ -104,7 +118,7 @@ const createMatcher = (mamStore) => {
     // Versification differences (notably the two Decalogue chapters) can put
     // the first word two or three MAM verses away from the app reference.
     // Widen locally; still no whole-Torah search.
-    const wide = runPass(ref, targetLetters, { back: 4, forward: 4, anywhere: true });
+    const wide = runPass(ref, targetWords, { back: 4, forward: 4, anywhere: true });
     if (wide.status === 'unique') {
       const match = wide.matches[0];
       return {

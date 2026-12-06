@@ -70,17 +70,39 @@ cached, and duplicate first-line records are processed once.
 correcting the 248 layout. It is not loaded by the app and has no independent
 per-page verse metadata, so it is not processed rather than guessed.
 
+## Annotate a new layout
+
+The reusable CLI accepts any first-line JSON and its matching `real_db.json`:
+
+```sh
+node experiments/shva-na/annotate-first-lines.mjs \
+  --first-lines src/data/250/page_first_lines.json \
+  --real-db src/data/250/real_db.json \
+  --out src/data/250/page_first_lines_shva_na.json
+```
+
+It writes a separate annotated file (default: `<input>.shva-na.json`), prints
+warnings, and writes a JSON report next to the output. Warnings cover spelling
+or ketiv/qere differences, ambiguous records, unmatched records, MAM
+versification offsets and mark-level issues. Use `--mam-dir` if the pinned
+MAM-basics checkout is not at `/tmp/mam-basics`.
+
 ## Results
 
 See `out/report.md` for the generated statistics and code-point examples.
 Summary at the pinned revision:
 
 - 719 first-line records (580 unique, 139 duplicates reused)
-- 718 matched, 1 ambiguous left untouched, 0 unmatched
-- 4420 / 4421 words matched; 1 word has a spelling difference and is not forced
-- 1128 U+05C8 inserted in unique records; 1432 in the full output including
+- 719 matched, 0 ambiguous, 0 unmatched
+- 4427 / 4428 words matched; 1 word is a ketiv/qere spelling variant and is not
+  forced
+- 1131 U+05C8 inserted in unique records; 1435 in the full output including
   duplicate layouts
-- ambiguous record: layout 248, page 93 (Exodus 25:35–36)
+- Exodus 25:35 (248 page 93) is resolved by the nikkud/taamim tie-breaker: it is
+  the second occurrence in the verse, and words 1, 3 and 6 receive U+05C8.
+- Deuteronomy 22:27 (226 page 213) is a ketiv/qere variant: the app writes the
+  ketiv `הַֽנַּעֲרָ֙` (without final ה), while MAM's qere is `הַֽנַּעֲרָה֙`. The word
+  is intentionally left unchanged; the rest of the line is annotated.
 
 ## Local preview
 
@@ -90,9 +112,9 @@ npm run dev
 
 Open <http://localhost:5173/torah_roll_helper/#/shva-preview> (or the base URL
 printed by Vite). The page lets you choose the 226/245/248 layout, navigate
-pages, and toggle the annotations. Both panels use the app's real
-`TikkunPreviewLine` layout component and the Taamey D font. With the switch off,
-both panels show the original JSON.
+pages, toggle the annotations, and switch between Taamey D and the app's regular
+font, ShlomosemiStam. Both panels use the app's real `TikkunPreviewLine` layout
+component. With the switch off, both panels show the original JSON.
 
 ## Licensing and provenance
 

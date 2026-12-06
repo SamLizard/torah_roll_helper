@@ -44,8 +44,12 @@ describe('shva-na experimental data', () => {
     expect(marks).toBeGreaterThan(0);
   });
 
-  it('leaves the ambiguous 248 page 93 untouched', () => {
-    expect(generated248[92]).toEqual(original248[92]);
+  it('resolves 248 page 93 using nikkud/taamim and annotates words 1, 3 and 6', () => {
+    const annotated = generated248[92][0][0];
+    expect(annotated).toBe(
+      'ו\u05C8כַפְתֹּר֙ תַּ֣חַת שׁ\u05C8נֵ֤י הַקָּנִים֙ מִמֶּ֔נָּה ו\u05C8כַפְתֹּ֕ר תַּחַת־',
+    );
+    expect(countChar(annotated, '\u05C8')).toBe(3);
   });
 
   it('does not force a correspondence for the spelling difference on 226 page 213', () => {

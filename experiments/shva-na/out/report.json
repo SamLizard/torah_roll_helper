@@ -5,14 +5,14 @@
     "totalRecords": 719,
     "uniqueRecords": 580,
     "duplicateRecords": 139,
-    "matchedRecords": 718,
+    "matchedRecords": 719,
     "spellingDiffRecords": 1,
-    "ambiguousRecords": 1,
+    "ambiguousRecords": 0,
     "unmatchedRecords": 0,
-    "wordsTotal": 4421,
-    "wordsMatched": 4420,
+    "wordsTotal": 4428,
+    "wordsMatched": 4427,
     "spellingDiffWords": 1,
-    "marksInsertedUnique": 1128,
+    "marksInsertedUnique": 1131,
     "markIssues": 0
   },
   "perLayout": {
@@ -32,67 +32,13 @@
     },
     "248": {
       "records": 248,
-      "matched": 247,
-      "ambiguous": 1,
+      "matched": 248,
+      "ambiguous": 0,
       "unmatched": 0,
-      "marksInOutput": 511
+      "marksInOutput": 514
     }
   },
-  "unresolved": [
-    {
-      "layout": "248",
-      "page": 93,
-      "ref": {
-        "book": 2,
-        "chapter": 25,
-        "verse": 36
-      },
-      "status": "ambiguous",
-      "text": [
-        [
-          "וְכַפְתֹּר֙ תַּ֣חַת שְׁנֵ֤י הַקָּנִים֙ מִמֶּ֔נָּה וְכַפְתֹּ֕ר תַּחַת־"
-        ]
-      ],
-      "candidates": [
-        {
-          "mismatches": 0,
-          "verse": {
-            "book": 2,
-            "chapter": 25,
-            "verse": 35
-          },
-          "wordOffset": 0,
-          "words": [
-            "ו׈כַפְתֹּ֡ר",
-            "תַּ֩חַת֩",
-            "שׁ׈נֵ֨י",
-            "הַק׉ָנִ֜ים",
-            "מִמ׉ֶ֗נ׉ָה",
-            "ו׈כַפְתֹּר֙",
-            "תַּ֣חַת"
-          ]
-        },
-        {
-          "mismatches": 0,
-          "verse": {
-            "book": 2,
-            "chapter": 25,
-            "verse": 35
-          },
-          "wordOffset": 5,
-          "words": [
-            "ו׈כַפְתֹּר֙",
-            "תַּ֣חַת",
-            "שׁ׈נֵ֤י",
-            "הַק׉ָנִים֙",
-            "מִמ׉ֶ֔נ׉ָה",
-            "ו׈כַפְתֹּ֕ר",
-            "תַּחַת"
-          ]
-        }
-      ]
-    }
-  ],
+  "unresolved": [],
   "spellingIssues": [
     {
       "layout": "226",

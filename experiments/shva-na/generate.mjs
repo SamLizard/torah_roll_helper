@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMamStore } from './lib/mam.mjs';
 import { createMatcher, refKey } from './lib/match.mjs';
+import { buildPageRefs, countRecordMarks, processRecord } from './lib/annotate.mjs';
 import {
   SHEWA,
   VOCAL_SHEWA,
@@ -78,124 +79,6 @@ const writeJson = (path, value) => {
 
 const getLayoutPath = (layout) => join(REPO_ROOT, 'src', 'data', layout, 'page_first_lines.json');
 const getRealDbPath = (layout) => join(REPO_ROOT, 'src', 'data', layout, 'real_db.json');
-
-const buildPageRefs = (realDb) => {
-  const pageRefs = [];
-  realDb.forEach((bookEntries, bookIndex) => {
-    bookEntries.forEach(([chapter, verse, page]) => {
-      pageRefs[page] = { book: bookIndex + 1, chapter, verse };
-    });
-  });
-  return pageRefs;
-};
-
-const countRecordMarks = (record) =>
-  record.flat(2).reduce((total, fragment) => total + countChar(fragment, VOCAL_SHEWA), 0);
-
-const processRecord = ({ record, ref, matcher }) => {
-  const resultColumns = [];
-  const columnResults = [];
-  let recordMarks = 0;
-  let wordsTotal = 0;
-  let wordsMatched = 0;
-  let spellingDiffWords = 0;
-  const spellingIssues = [];
-  const markIssues = [];
-
-  record.forEach((column) => {
-    const combinedRaw = column.join(' ');
-    const display = toDisplay(combinedRaw);
-    const words = tokenizeDisplay(display);
-    const targetWords = words.map((word) => word.text);
-
-    if (targetWords.length === 0) {
-      resultColumns.push([...column]);
-      columnResults.push({ status: 'empty', matches: [], targetWords });
-      return;
-    }
-
-    const match = matcher.matchRecord(ref, targetWords);
-    const baseColumnResult = {
-      status: match.status,
-      mode: match.mode,
-      widened: match.widened,
-      matches: match.matches,
-      targetWords,
-    };
-
-    if (match.status !== 'unique' && match.status !== 'spellingDiff') {
-      resultColumns.push([...column]);
-      columnResults.push(baseColumnResult);
-      return;
-    }
-
-    const matchedWords = match.matches[0].words;
-    if (matchedWords.length !== words.length) {
-      throw new Error(`Internal alignment error at ${refKey(ref)}: ${matchedWords.length} MAM words vs ${words.length} app words`);
-    }
-
-    const replacements = [];
-    words.forEach((word, wordIndex) => {
-      const transfer = transferAnnotations({
-        mamWord: matchedWords[wordIndex],
-        displayWord: word,
-        displayMap: display.map,
-      });
-
-      wordsTotal += 1;
-      if (transfer.spellingDiffers) {
-        spellingDiffWords += 1;
-        spellingIssues.push({
-          ref: refKey(ref),
-          wordIndex,
-          appWord: word.text,
-          mamWord: matchedWords[wordIndex],
-        });
-        return;
-      }
-
-      wordsMatched += 1;
-      replacements.push(...transfer.replacements);
-      recordMarks += transfer.stats.vocalShewaInserted;
-      markIssues.push(...transfer.issues.map((issue) => ({ ...issue, ref: refKey(ref), wordIndex })));
-    });
-
-    const annotatedCombined = applyReplacements(combinedRaw, replacements);
-    const restored = annotatedCombined.replaceAll(VOCAL_SHEWA, SHEWA);
-    if (restored !== combinedRaw) {
-      throw new Error(`Invariant failed at ${refKey(ref)}: annotation changed more than U+05B0 -> U+05C8`);
-    }
-    if (annotatedCombined.includes(STRONG_DOT)) {
-      throw new Error(`Unexpected U+05C9 in output at ${refKey(ref)}`);
-    }
-
-    resultColumns.push(splitAnnotatedFragments(annotatedCombined, column));
-    columnResults.push({
-      ...baseColumnResult,
-      annotatedWords: words.map((word) => word.text),
-      matchedMamWords: matchedWords,
-      marksInserted: replacements.length,
-    });
-  });
-
-  const statuses = columnResults.map(({ status }) => status);
-  let status = 'unique';
-  if (statuses.some((value) => value === 'unmatched')) status = 'unmatched';
-  else if (statuses.some((value) => value === 'ambiguous')) status = 'ambiguous';
-  else if (statuses.some((value) => value === 'spellingDiff')) status = 'spellingDiff';
-
-  return {
-    record: resultColumns,
-    status,
-    columnResults,
-    wordsTotal,
-    wordsMatched,
-    spellingDiffWords,
-    spellingIssues,
-    markIssues,
-    marksInserted: recordMarks,
-  };
-};
 
 const findSamplePages = (pageRefList, layout, results, generated) => {
   const samples = [];
@@ -470,6 +353,8 @@ const main = () => {
     '',
     `- Match locations: ${matchLocations.atRefStart} at the referenced verse start, ${matchLocations.previousVerse} in the previous verse (normal when a page starts mid-verse), ${matchLocations.insideReferencedVerse} inside the referenced verse, ${matchLocations.otherVerse} in a more distant verse.`,
     `- Widened local matches (MAM versification differs, e.g. the Decalogue chapters): ${widenedMatches.length}. Details in \`report.json\` under \`widenedMatches\`.`,
+    '- When a letter-skeleton match occurs more than once, nikkud and taamim are used as a tie-breaker. This resolves 248 page 93 (Exodus 25:35) to the second occurrence, with U+05C8 on words 1, 3 and 6.',
+    '- The spelling difference is the ketiv/qere variant at 226 page 213 (Deuteronomy 22:27): the app writes the ketiv הַֽנַּעֲרָ֙, MAM the qere הַֽנַּעֲרָה֙. The word is intentionally left unchanged.',
     '- `page_first_lines_rabbi.json` is an auxiliary reference copy, not an active app layout, and has no independent verse metadata; it was not processed.',
     '',
   ].join('\n');

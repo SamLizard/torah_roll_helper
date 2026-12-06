@@ -1,5 +1,5 @@
 <template>
-  <v-container class="shva-preview py-6">
+  <v-container class="shva-preview py-6" :class="`font-${fontKey}`">
     <h1 class="text-h5 mb-1">
       Shva Na preview (experimental, dev only)
     </h1>
@@ -46,6 +46,15 @@
           hide-details
         />
       </v-col>
+      <v-col cols="12" sm="4">
+        <v-select
+          v-model="fontKey"
+          :items="fontOptions"
+          label="Font"
+          density="compact"
+          hide-details
+        />
+      </v-col>
     </v-row>
 
     <div class="text-caption text-medium-emphasis mb-2">
@@ -58,7 +67,7 @@
 
     <v-row>
       <v-col cols="12" md="6">
-        <h2 class="text-subtitle-1 mb-2">Original (Taamey D)</h2>
+        <h2 class="text-subtitle-1 mb-2">Original ({{ fontLabel }})</h2>
         <TikkunPreviewLine
           :active="true"
           :columns="originalColumns"
@@ -68,7 +77,7 @@
       </v-col>
       <v-col cols="12" md="6">
         <h2 class="text-subtitle-1 mb-2">
-          {{ annotationsEnabled ? 'Annotated (U+05C8)' : 'Annotations off — original' }}
+          {{ annotationsEnabled ? `Annotated (U+05C8, ${fontLabel})` : 'Annotations off — original' }}
         </h2>
         <TikkunPreviewLine
           :active="true"
@@ -134,11 +143,19 @@ const layoutOptions = [
   { title: '245 pages', value: '245' },
   { title: '248 pages', value: '248' },
 ];
+const fontOptions = [
+  { title: 'Taamey D', value: 'taamey' },
+  { title: 'ShlomosemiStam (regular app font)', value: 'regular' },
+];
 
 const layoutKey = ref('245');
+const fontKey = ref('taamey');
 const page = ref(1);
 const annotationsEnabled = ref(false);
 
+const fontLabel = computed(() =>
+  fontKey.value === 'taamey' ? 'Taamey D' : 'ShlomosemiStam'
+);
 const pageCount = computed(() => originalData[layoutKey.value].length);
 const originalRecord = computed(() => originalData[layoutKey.value][page.value - 1] ?? []);
 const annotatedRecord = computed(() =>
@@ -246,8 +263,12 @@ watch(layoutKey, () => {
 </style>
 
 <style scoped>
-.shva-preview :deep(.tikkun-preview-line-content) {
+.shva-preview.font-taamey :deep(.tikkun-preview-line-content) {
   font-family: 'TaameyD', serif !important;
+}
+
+.shva-preview.font-regular :deep(.tikkun-preview-line-content) {
+  font-family: 'ShlomosemiStam', serif !important;
 }
 
 .unicode-line {

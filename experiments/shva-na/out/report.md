@@ -7,12 +7,12 @@ MAM-basics revision: `053cd9b6f5e83e39902bfe280f0887d824499680` (pinned: `053cd9
 - Total first-line records: 719
 - Unique records processed: 580
 - Duplicate records reused: 139
-- Matched records: 718 (of which 1 with spelling differences)
-- Ambiguous records left untouched: 1
+- Matched records: 719 (of which 1 with spelling differences)
+- Ambiguous records left untouched: 0
 - Unmatched records left untouched: 0
-- Words matched: 4420 / 4421
+- Words matched: 4427 / 4428
 - Words with spelling differences: 1
-- U+05C8 marks inserted (unique records): 1128
+- U+05C8 marks inserted (unique records): 1131
 - MAM verses processed with applySds(): 2000
 - Mark-level issues recorded: 0
 
@@ -20,7 +20,7 @@ MAM-basics revision: `053cd9b6f5e83e39902bfe280f0887d824499680` (pinned: `053cd9
 
 - 226: 226/226 matched, 0 ambiguous, 0 unmatched, 399 U+05C8 in output
 - 245: 245/245 matched, 0 ambiguous, 0 unmatched, 522 U+05C8 in output
-- 248: 247/248 matched, 1 ambiguous, 0 unmatched, 511 U+05C8 in output
+- 248: 248/248 matched, 0 ambiguous, 0 unmatched, 514 U+05C8 in output
 
 ## Representative examples (layout 245)
 
@@ -83,5 +83,7 @@ Annotated: [["וַיְהִי֙ בּ׈אַרְבָּעִ֣ים שָׁנָ֔ה ב�
 
 - Match locations: 392 at the referenced verse start, 326 in the previous verse (normal when a page starts mid-verse), 0 inside the referenced verse, 4 in a more distant verse.
 - Widened local matches (MAM versification differs, e.g. the Decalogue chapters): 4. Details in `report.json` under `widenedMatches`.
+- When a letter-skeleton match occurs more than once, nikkud and taamim are used as a tie-breaker. This resolves 248 page 93 (Exodus 25:35) to the second occurrence, with U+05C8 on words 1, 3 and 6.
+- The spelling difference is the ketiv/qere variant at 226 page 213 (Deuteronomy 22:27): the app writes the ketiv הַֽנַּעֲרָ֙, MAM the qere הַֽנַּעֲרָה֙. The word is intentionally left unchanged.
 - `page_first_lines_rabbi.json` is an auxiliary reference copy, not an active app layout, and has no independent verse metadata; it was not processed.
 
