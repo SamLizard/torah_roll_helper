@@ -28,7 +28,7 @@ interface StartingWordStat {
 }
 
 const PARASHA_MARKERS_REGEX = /#\([פס]\)|\([פס]\)/gu;
-const HEBREW_MARKS_REGEX = /[\u0591-\u05BD\u05BF-\u05C7]/gu;
+const HEBREW_MARKS_REGEX = /[\u0591-\u05BD\u05BF-\u05C9]/gu;
 const FORMAT_CHARS_REGEX = /[\u200C-\u200F\uFEFF]/gu;
 const NON_HEBREW_LETTERS_REGEX = /[^א-ת\s]/gu;
 const VAV_PAGE_START_THRESHOLD = 0.9;

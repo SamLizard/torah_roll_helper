@@ -1,8 +1,8 @@
 @import './base.css';
 
 @font-face {
-  font-family: 'ShlomosemiStam';
-  src: url('./fonts/ShlomosemiStam.ttf') format('truetype');
+  font-family: 'Torah Roll Shlomo SemiStam';
+  src: url('./fonts/TorahRollShlomoSemiStam.woff2') format('woff2');
   font-display: swap;
 }
 

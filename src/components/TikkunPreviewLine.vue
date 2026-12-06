@@ -174,7 +174,7 @@ const waitForPreviewFont = async () => {
 
   try {
     await Promise.all([
-      document.fonts.load('16px "ShlomosemiStam"'),
+      document.fonts.load('16px "Torah Roll Shlomo SemiStam"'),
       document.fonts.ready,
     ]);
   } catch {
@@ -421,7 +421,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  font-family: 'ShlomosemiStam', serif;
+  font-family: 'Torah Roll Shlomo SemiStam', serif;
 }
 
 .tikkun-preview-line-content.mod-petucha {

@@ -83,6 +83,21 @@ that appear on that page (used for page titles/preview).
 **You don't write this file by hand.** The generator script (step 2) produces it
 for you from `real_db.json` + the first lines.
 
+### Shva Na in `page_first_lines.json`
+
+`page_first_lines.json` is the **single canonical first-line file**. It contains
+the original letters/niqqud/taamim plus U+05C8 (HEBREW POINT SHEVA NA MUDGASH)
+where MAM's SDS analysis identifies a vocal shva. Do not create a separate
+annotated side file.
+
+The app always displays this text with the Torah Roll Shlomo SemiStam font;
+there is no option to turn the annotations off. U+05C8 is part of the canonical
+text, like the other vowels and taamim. For clipboard compatibility, copying
+text temporarily replaces U+05C8 with U+05B0.
+
+**You don't add U+05C8 by hand.** Generate it with the annotation script
+described in step 3.
+
 ## Steps
 
 ### 1. Create the two input files
@@ -160,7 +175,48 @@ afterward — you have git to roll back if needed.
 Other useful flags (run with `--help` to see all): `--real-db`, `--first-lines`,
 `--title-keys-output`, `--target-pages`.
 
-### 3. Register the layout in `torahData.ts`
+### 3. Generate the Shva Na annotations
+
+Run the annotator with the two input files. It uses the pinned MAM-basics SDS
+implementation and writes the canonical annotated first-line file in place:
+
+```bash
+node src/scripts/shva-na/annotate-first-lines.mjs \
+  --first-lines src/data/<pageCount>/page_first_lines.json \
+  --real-db src/data/<pageCount>/real_db.json \
+  --out src/data/<pageCount>/page_first_lines.json
+```
+
+The script reads the whole input before writing, so using the same path for
+`--out` is safe. Run `generate-layout-data` **before** this step; it also accepts
+the annotated file (U+05C8/U+05C9 are folded to their generic equivalents for
+verification). Re-running the annotator is idempotent.
+
+The script needs a local checkout of [MAM-basics](https://github.com/bdenckla/MAM-basics)
+at the pinned revision. By default it looks in `/tmp/mam-basics`; use
+`--mam-dir <path>` (or `MAM_BASICS_DIR`) to point elsewhere. The required commit
+is recorded in `src/scripts/shva-na/README.md`.
+
+It prints warnings and writes `<out>.report.json`. Interpret them as follows:
+
+- **spelling/ketiv-qere difference**: the app text and MAM differ in spelling or
+  use ketiv/qere. The word is deliberately left unchanged. This is expected for
+  cases such as Deuteronomy 22:27 (`הַֽנַּעֲרָ֙` ketiv / `הַֽנַּעֲרָה֙` qere).
+- **versification offset**: the app reference and MAM's verse numbering differ
+  (notably the Decalogue chapters). The script reports the MAM verse it used;
+  verify that the match is the intended one.
+- **ambiguous**: the first line matches more than one place in the local MAM
+  window, even after using nikkud/taamim. The record is left untouched. Review it
+  manually; never guess.
+- **unmatched**: no local match was found. The record is left untouched. Check
+  the first-line text and `real_db` reference.
+- **mark-level issue**: a shewa exists in one source but not the other at the
+  same letter. The transfer is skipped for that letter.
+
+Re-run the command after changing `page_first_lines.json` or `real_db.json`, and
+commit the annotated `page_first_lines.json` with the layout.
+
+### 4. Register the layout in `torahData.ts`
 
 In [`src/composables/torahData.ts`](../../src/composables/torahData.ts), import the
 three files and add an entry to `LAYOUT_DATA`:
@@ -182,7 +238,7 @@ const LAYOUT_DATA: Record<string, LayoutData> = {
 
 The layout key is the **string of the page count** (e.g. `'226'`).
 
-### 4. Add the option in the store
+### 5. Add the option in the store
 
 In [`src/stores/options.ts`](../../src/stores/options.ts), add to `TORAH_TYPE_OPTIONS`:
 
@@ -197,7 +253,7 @@ const TORAH_TYPE_OPTIONS = [
 `getLayoutKey()` turns the `pageCount` into the layout key used by `torahData.ts`,
 so no other store wiring is needed.
 
-### 5. Add the translation label
+### 6. Add the translation label
 
 Add a key `settings.torahTypeOptions.klaf_<pageCount>` in **every** locale file in
 `src/locales/` (`en.json`, `fr.json`, `he.json`, and any others). See
@@ -223,6 +279,8 @@ npm run dev
 - Pick your new layout in Settings.
 - Spot-check several known references (manual entry) against the real scroll.
 - Test the photo/first-line flow on a few pages.
+- Check that first-line previews render U+05C8 with the Torah Roll Shlomo
+  SemiStam font and that copied text uses regular shewa (U+05B0).
 - `npm run type-check` and `npm run lint` before the PR.
 
 ## Checklist
@@ -231,6 +289,8 @@ npm run dev
 - [ ] `src/data/<pageCount>/page_first_lines.json` (length = `<pageCount>`)
 - [ ] `npm run generate-layout-data -- --layout <pageCount>` passes and writes
       `page_titles_keys.json` + updates `target_pages.json`
+- [ ] `node src/scripts/shva-na/annotate-first-lines.mjs ...` updates the
+      canonical `page_first_lines.json`; warnings reviewed
 - [ ] `LAYOUT_DATA` entry in `torahData.ts`
 - [ ] `TORAH_TYPE_OPTIONS` entry in `options.ts`
 - [ ] `settings.torahTypeOptions.klaf_<pageCount>` in all locales

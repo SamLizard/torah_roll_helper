@@ -62,6 +62,10 @@ This keeps the rolling logic simple and deterministic while allowing different k
   - from/to page recap
   - extra remaining-in-destination-book hint when crossing books
   - share action for native share, copy link, WhatsApp, or email
+- Shva Na in first-line previews:
+  - canonical first-line data includes U+05C8 (HEBREW POINT SHEVA NA MUDGASH)
+  - rendered with the bundled Torah Roll Shlomo SemiStam WOFF2 font
+  - copying text temporarily uses regular shewa (U+05B0) for font/platform compatibility
 - Tikkun links:
   - provider setting with Auto, tikkun.io, and Sefaria options
   - Auto prefers reading-specific tikkun.io links when available
@@ -94,7 +98,7 @@ This keeps the rolling logic simple and deterministic while allowing different k
 - `src/data/248/`: **5 books**, **248 pages** (verified and selectable)
 - Each layout folder contains:
   - `real_db.json` - Torah reference to page data
-  - `page_first_lines.json` - first-line data for page lookup and OCR matching
+  - `page_first_lines.json` - canonical first-line data (includes U+05C8 shva-na annotations) for page lookup and OCR matching
   - `page_titles_keys.json` - generated page-title translation keys
 
 ## External Integrations
@@ -179,6 +183,7 @@ npm run preview
 - `npm run lint` - eslint (with `--fix`)
 - `npm run test` - run Vitest
 - `npm run generate-layout-data -- --layout <n>` - verify a layout's data, generate its `page_titles_keys.json`, and fill `target_pages.json` (see the add-a-layout guide)
+- `node src/scripts/shva-na/annotate-first-lines.mjs --first-lines <file> --real-db <file> --out <file>` - generate U+05C8 annotated first-line data and a warnings report
 - `npm run deploy` - publish `dist/` to GitHub Pages via `gh-pages`
 
 ## Deployment Notes
@@ -240,6 +245,9 @@ In short: create or verify `src/data/<pageCount>/` with `real_db.json` and
 `page_first_lines.json`, then run
 `npm run generate-layout-data -- --layout <pageCount>`, which verifies them,
 generates `page_titles_keys.json`, and fills in `src/data/target_pages.json`.
+Then run `node src/scripts/shva-na/annotate-first-lines.mjs --first-lines ...
+--real-db ... --out ...` to update the canonical `page_first_lines.json` with
+U+05C8 annotations (see the guide for the exact command and warning meanings).
 Finally register the layout in `src/composables/torahData.ts` and
 `TORAH_TYPE_OPTIONS` (`src/stores/options.ts`) and add the locale label.
 
