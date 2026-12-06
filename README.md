@@ -183,7 +183,7 @@ npm run preview
 - `npm run lint` - eslint (with `--fix`)
 - `npm run test` - run Vitest
 - `npm run generate-layout-data -- --layout <n>` - verify a layout's data, generate its `page_titles_keys.json`, and fill `target_pages.json` (see the add-a-layout guide)
-- `node experiments/shva-na/annotate-first-lines.mjs --first-lines <file> --real-db <file> --out <file>` - generate U+05C8 annotated first-line data and a warnings report
+- `node src/scripts/shva-na/annotate-first-lines.mjs --first-lines <file> --real-db <file> --out <file>` - generate U+05C8 annotated first-line data and a warnings report
 - `npm run deploy` - publish `dist/` to GitHub Pages via `gh-pages`
 
 ## Deployment Notes
@@ -245,7 +245,7 @@ In short: create or verify `src/data/<pageCount>/` with `real_db.json` and
 `page_first_lines.json`, then run
 `npm run generate-layout-data -- --layout <pageCount>`, which verifies them,
 generates `page_titles_keys.json`, and fills in `src/data/target_pages.json`.
-Then run `node experiments/shva-na/annotate-first-lines.mjs --first-lines ...
+Then run `node src/scripts/shva-na/annotate-first-lines.mjs --first-lines ...
 --real-db ... --out ...` to update the canonical `page_first_lines.json` with
 U+05C8 annotations (see the guide for the exact command and warning meanings).
 Finally register the layout in `src/composables/torahData.ts` and

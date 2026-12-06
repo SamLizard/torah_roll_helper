@@ -19,7 +19,7 @@
  *   5. Generates src/data/<L>/page_titles_keys.json.
  *
  * Run this verifier BEFORE annotating page_first_lines.json with U+05C8. The
- * Shva Na annotator (experiments/shva-na/annotate-first-lines.mjs) then updates
+ * Shva Na annotator (src/scripts/shva-na/annotate-first-lines.mjs) then updates
  * the canonical first-line file in place; this verifier also accepts that
  * annotated form by folding U+05C8/U+05C9 for comparison.
  *

@@ -50,19 +50,6 @@ const routes: RouteRecordRaw[] = [
   }
 ];
 
-// Experimental, development-only preview. It is not registered in production
-// builds, so normal application behavior is unchanged.
-if (import.meta.env.DEV) {
-  routes.push({
-    path: '/shva-preview',
-    name: 'shvaPreview',
-    component: () => import('../views/experimental/ShvaNaPreviewView.vue'),
-    meta: {
-      showInNav: false,
-    },
-  });
-}
-
 const router = createRouter({
   history: createWebHashHistory(),
   routes,

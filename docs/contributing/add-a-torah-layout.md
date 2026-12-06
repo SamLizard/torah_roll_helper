@@ -181,7 +181,7 @@ Run the annotator with the two input files. It uses the pinned MAM-basics SDS
 implementation and writes the canonical annotated first-line file in place:
 
 ```bash
-node experiments/shva-na/annotate-first-lines.mjs \
+node src/scripts/shva-na/annotate-first-lines.mjs \
   --first-lines src/data/<pageCount>/page_first_lines.json \
   --real-db src/data/<pageCount>/real_db.json \
   --out src/data/<pageCount>/page_first_lines.json
@@ -195,7 +195,7 @@ verification). Re-running the annotator is idempotent.
 The script needs a local checkout of [MAM-basics](https://github.com/bdenckla/MAM-basics)
 at the pinned revision. By default it looks in `/tmp/mam-basics`; use
 `--mam-dir <path>` (or `MAM_BASICS_DIR`) to point elsewhere. The required commit
-is recorded in `experiments/shva-na/README.md`.
+is recorded in `src/scripts/shva-na/README.md`.
 
 It prints warnings and writes `<out>.report.json`. Interpret them as follows:
 
@@ -289,7 +289,7 @@ npm run dev
 - [ ] `src/data/<pageCount>/page_first_lines.json` (length = `<pageCount>`)
 - [ ] `npm run generate-layout-data -- --layout <pageCount>` passes and writes
       `page_titles_keys.json` + updates `target_pages.json`
-- [ ] `node experiments/shva-na/annotate-first-lines.mjs ...` updates the
+- [ ] `node src/scripts/shva-na/annotate-first-lines.mjs ...` updates the
       canonical `page_first_lines.json`; warnings reviewed
 - [ ] `LAYOUT_DATA` entry in `torahData.ts`
 - [ ] `TORAH_TYPE_OPTIONS` entry in `options.ts`

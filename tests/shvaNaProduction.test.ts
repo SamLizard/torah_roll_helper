@@ -7,9 +7,6 @@ import { stripShvaNa } from '../src/composables/utils';
 import canonical226 from '../src/data/226/page_first_lines.json';
 import canonical245 from '../src/data/245/page_first_lines.json';
 import canonical248 from '../src/data/248/page_first_lines.json';
-import experimental226 from '../experiments/shva-na/out/data/226.json';
-import experimental245 from '../experiments/shva-na/out/data/245.json';
-import experimental248 from '../experiments/shva-na/out/data/248.json';
 
 type PageFirstLine = string[][];
 
@@ -24,16 +21,16 @@ describe('Shva Na production integration', () => {
     setActivePinia(createPinia());
   });
 
-  it('uses one canonical annotated file per layout, identical to the validated experiment', () => {
-    expect(canonical226).toEqual(experimental226);
-    expect(canonical245).toEqual(experimental245);
-    expect(canonical248).toEqual(experimental248);
+  it('uses one canonical annotated first-line file per layout', () => {
     expect(countMarks(canonical226 as PageFirstLine[])).toBe(399);
     expect(countMarks(canonical245 as PageFirstLine[])).toBe(522);
     expect(countMarks(canonical248 as PageFirstLine[])).toBe(514);
+    expect(existsSync('src/data/226/page_first_lines_shva_na.json')).toBe(false);
+    expect(existsSync('src/data/245/page_first_lines_shva_na.json')).toBe(false);
+    expect(existsSync('src/data/248/page_first_lines_shva_na.json')).toBe(false);
   });
 
-  it('uses the canonical annotated text for every layout', () => {
+  it('loads the canonical annotated text for every layout', () => {
     const options = useOptionsStore();
 
     options.changeTorahType('klaf_226');
@@ -49,11 +46,11 @@ describe('Shva Na production integration', () => {
     expect(stripShvaNa('שׁ׈נֵ֤י')).toBe('שְׁנֵ֤י');
   });
 
-  it('ships the production WOFF2 font and its source/build files', () => {
+  it('ships the production WOFF2 font and its license notices', () => {
     expect(existsSync('src/assets/fonts/TorahRollShlomoSemiStam.woff2')).toBe(true);
-    expect(existsSync('tools/font/TorahRollShlomoSemiStam/TorahRollShlomoSemiStam.ttf')).toBe(true);
-    expect(existsSync('tools/font/TorahRollShlomoSemiStam/build_shevana.py')).toBe(true);
-    expect(existsSync('tools/font/TorahRollShlomoSemiStam/OFL.txt')).toBe(true);
-    expect(existsSync('tools/font/TorahRollShlomoSemiStam/MIT-NOTICE.txt')).toBe(true);
+    expect(existsSync('src/assets/fonts/licenses/OFL.txt')).toBe(true);
+    expect(existsSync('src/assets/fonts/licenses/MIT-NOTICE.txt')).toBe(true);
+    expect(existsSync('src/assets/fonts/ShlomosemiStam.ttf')).toBe(true);
+    expect(existsSync('src/assets/fonts/Taamey_D.woff2')).toBe(false);
   });
 });

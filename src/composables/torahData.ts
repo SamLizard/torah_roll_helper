@@ -64,9 +64,7 @@ const useTorahData = () => {
 
   const layoutKey = computed(() => getLayoutKey(optionsStore.torahType));
   const realDb = computed<RealDb>(() => getLayoutData(layoutKey.value).realDb);
-  const pageFirstLines = computed<PageFirstLine[]>(
-    () => getLayoutData(layoutKey.value).pageFirstLines,
-  );
+  const pageFirstLines = computed<PageFirstLine[]>(() => getLayoutData(layoutKey.value).pageFirstLines);
   const pageTitlesKeys = computed<string[][]>(() => getLayoutData(layoutKey.value).pageTitlesKeys);
 
   return {
